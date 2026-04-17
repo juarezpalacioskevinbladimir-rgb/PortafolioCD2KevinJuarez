@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guía CSS3 desde Cero – Tarea 04</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:           #fafaf7;
+      --bg2:          #f0ede4;
+      --surface:      #ffffff;
+      --border:       #e5e1d8;
+      --border2:      #d4cfc4;
+      --text:         #1a1814;
+      --text-soft:    #4a4540;
+      --text-muted:   #8a8278;
+      /* colores CSS */
+      --violet:       #7c3aed;
+      --violet-dim:   rgba(124,58,237,.08);
+      --violet-mid:   rgba(124,58,237,.15);
+      --rose:         #e11d48;
+      --rose-dim:     rgba(225,29,72,.07);
+      --cyan:         #0891b2;
+      --cyan-dim:     rgba(8,145,178,.08);
+      --amber:        #d97706;
+      --amber-dim:    rgba(217,119,6,.08);
+      --emerald:      #059669;
+      --emerald-dim:  rgba(5,150,105,.08);
+      --indigo:       #4338ca;
+      --indigo-dim:   rgba(67,56,202,.08);
+      --fuchsia:      #a21caf;
+      --fuchsia-dim:  rgba(162,28,175,.07);
+      /* sintaxis */
+      --s-sel:    #7c3aed;
+      --s-prop:   #0891b2;
+      --s-val:    #059669;
+      --s-unit:   #d97706;
+      --s-cm:     #a8a29e;
+      --s-at:     #e11d48;
+      --s-func:   #a21caf;
+      --s-str:    #059669;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ══ BOTÓN VOLVER ══ */
+    .btn-back {
+      position: fixed; top: 20px; left: 20px; z-index: 300;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border2);
+      color: var(--violet); text-decoration: none;
+      font-size: .72rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 9px 16px; border-radius: 50px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      transition: background .2s, transform .2s, box-shadow .2s;
+    }
+    .btn-back:hover {
+      background: var(--violet-dim);
+      border-color: var(--violet);
+      transform: translateX(-3px);
+      box-shadow: 0 4px 20px rgba(124,58,237,.15);
+    }
+    .btn-back svg { width: 14px; height: 14px; }
+
+    /* ══ PORTADA EDITORIAL ══ */
+    .portada {
+      min-height: 100vh;
+      position: relative; overflow: hidden;
+      background: var(--text);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* Panel izquierdo — paleta de colores decorativa */
+    .portada-deco {
+      position: relative; overflow: hidden;
+      background: #0f0d0a;
+    }
+    .portada-deco img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      opacity: .45;
+      display: block;
+    }
+    /* Franjas de color superpuestas */
+    .portada-deco::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(135deg,
+          rgba(124,58,237,.55) 0%,
+          rgba(225,29,72,.4)  25%,
+          rgba(8,145,178,.35) 50%,
+          rgba(217,119,6,.4)  75%,
+          rgba(5,150,105,.45) 100%);
+      mix-blend-mode: screen;
+    }
+    /* Círculos decorativos */
+    .portada-deco::after {
+      content: '';
+      position: absolute;
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.1);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      box-shadow:
+        0 0 0 80px rgba(255,255,255,.03),
+        0 0 0 160px rgba(255,255,255,.02),
+        0 0 0 240px rgba(255,255,255,.01);
+    }
+    .portada-badge {
+      position: absolute; top: 36px; left: 36px; z-index: 10;
+      background: rgba(255,255,255,.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.2);
+      color: #fff; font-size: .68rem; font-weight: 700;
+      letter-spacing: .22em; text-transform: uppercase;
+      padding: 7px 14px; border-radius: 4px;
+    }
+    /* Chips de colores flotantes */
+    .color-chips {
+      position: absolute; bottom: 40px; left: 36px; right: 36px;
+      display: flex; gap: 8px; flex-wrap: wrap; z-index: 10;
+    }
+    .color-chip {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.25);
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+
+    /* Panel derecho — texto */
+    .portada-texto {
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 100px 60px 60px 56px;
+      position: relative;
+    }
+    .portada-texto::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 39px,
+          rgba(255,255,255,.04) 39px,
+          rgba(255,255,255,.04) 40px
+        );
+      pointer-events: none;
+    }
+
+    .p-tag {
+      font-size: .65rem; font-weight: 700; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--violet);
+      background: var(--violet-mid);
+      border: 1px solid rgba(124,58,237,.25);
+      padding: 5px 14px; border-radius: 4px;
+      display: inline-block; margin-bottom: 28px; width: fit-content;
+    }
+
+    .portada-titulo {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3.5rem, 6vw, 5.5rem);
+      font-weight: 400; line-height: .92;
+      color: #fff; margin-bottom: 14px;
+    }
+    .portada-titulo .num {
+      font-style: italic; color: #a78bfa;
+    }
+    .portada-titulo .sub {
+      display: block; font-size: 28%;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300; letter-spacing: .12em;
+      color: rgba(255,255,255,.35);
+      text-transform: uppercase;
+      margin-top: 12px;
+    }
+
+    .portada-desc {
+      font-size: 1rem;
+      color: rgba(255,255,255,.5);
+      line-height: 1.7; margin: 18px 0 36px;
+      max-width: 400px;
+    }
+
+    .p-stats {
+      display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 40px;
+    }
+    .p-stat .n {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.2rem; color: #fff; display: block; line-height: 1;
+    }
+    .p-stat .l {
+      font-size: .62rem; letter-spacing: .18em;
+      text-transform: uppercase; color: rgba(255,255,255,.35);
+      margin-top: 3px; display: block;
+    }
+
+    /* Paleta de colores inline */
+    .paleta-inline {
+      display: flex; gap: 0; border-radius: 8px; overflow: hidden;
+      height: 8px; width: 100%; max-width: 320px;
+    }
+    .paleta-inline span { flex: 1; }
+
+    /* ══ DIVISOR ══ */
+    .divisor {
+      height: 3px;
+      background: linear-gradient(90deg,
+        var(--violet), var(--rose), var(--cyan),
+        var(--amber), var(--emerald), var(--violet));
+      background-size: 300% 100%;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 300% center; }
+      100% { background-position: -300% center; }
+    }
+
+    /* ══ NAV ══ */
+    .nav-sticky {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,250,247,.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+      box-shadow: 0 1px 16px rgba(0,0,0,.06);
+    }
+    .nav-sticky a {
+      text-decoration: none; font-size: .67rem; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase;
+      padding: 5px 12px; border-radius: 50px;
+      color: var(--text-muted); border: 1px solid transparent;
+      transition: all .2s;
+    }
+    .nav-sticky a:hover {
+      color: var(--violet);
+      border-color: rgba(124,58,237,.25);
+      background: var(--violet-dim);
+    }
+
+    /* ══ CONTENIDO ══ */
+    .guia { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ── Cabecera de módulo ── */
+    .mod-header {
+      margin: 56px 0 28px;
+      padding: 22px 28px;
+      border-radius: 16px;
+      display: flex; align-items: center; gap: 18px;
+      border-left: 5px solid;
+      position: relative; overflow: hidden;
+    }
+    .mod-header::after {
+      content: attr(data-num);
+      position: absolute; right: 24px; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'DM Serif Display', serif;
+      font-size: 5rem; font-weight: 400;
+      opacity: .06; color: #000; line-height: 1;
+      user-select: none; pointer-events: none;
+    }
+    .mod-header.violet  { border-color: var(--violet);  background: var(--violet-dim); }
+    .mod-header.rose    { border-color: var(--rose);    background: var(--rose-dim); }
+    .mod-header.cyan    { border-color: var(--cyan);    background: var(--cyan-dim); }
+    .mod-header.amber   { border-color: var(--amber);   background: var(--amber-dim); }
+    .mod-header.emerald { border-color: var(--emerald); background: var(--emerald-dim); }
+    .mod-header.indigo  { border-color: var(--indigo);  background: var(--indigo-dim); }
+    .mod-header.fuchsia { border-color: var(--fuchsia); background: var(--fuchsia-dim); }
+
+    .mod-header .ico { font-size: 2.2rem; flex-shrink: 0; }
+    .mod-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.65rem; font-weight: 400;
+      color: var(--text); line-height: 1.1;
+    }
+    .mod-header p { font-size: .8rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── Imagen ── */
+    .img-bloque {
+      margin: 24px 0; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    }
+    .img-bloque img {
+      width: 100%; height: 200px;
+      object-fit: cover; display: block;
+      transition: transform .4s;
+    }
+    .img-bloque:hover img { transform: scale(1.03); }
+    .img-bloque figcaption {
+      background: var(--bg2); padding: 9px 16px;
+      font-size: .72rem; color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Texto ── */
+    .guia p.texto {
+      font-size: .97rem; line-height: 1.82;
+      color: var(--text-soft); margin-bottom: 18px;
+    }
+    .guia p.texto strong { color: var(--text); }
+    .guia p.texto code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem; color: var(--violet);
+      background: var(--violet-dim);
+      padding: 2px 7px; border-radius: 4px;
+    }
+
+    /* ── Notas ── */
+    .nota {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 15px 20px; border-radius: 10px; margin: 18px 0;
+    }
+    .nota.info   { background: var(--cyan-dim);    border: 1px solid rgba(8,145,178,.2); }
+    .nota.tip    { background: var(--emerald-dim); border: 1px solid rgba(5,150,105,.2); }
+    .nota.warn   { background: var(--amber-dim);   border: 1px solid rgba(217,119,6,.2); }
+    .nota.purple { background: var(--violet-dim);  border: 1px solid rgba(124,58,237,.2); }
+    .nota .nico  { font-size: 1.25rem; flex-shrink: 0; }
+    .nota p { font-size: .83rem; color: var(--text-soft); line-height: 1.6; margin: 0; }
+    .nota p strong { color: var(--text); }
+
+    /* ── Código ── */
+    .code-block {
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 22px 0;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+    }
+    .code-header {
+      background: #1a1814;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+    }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 11px; height: 11px; border-radius: 50%; }
+    .code-dots span:nth-child(1) { background: #ef4444; }
+    .code-dots span:nth-child(2) { background: #f59e0b; }
+    .code-dots span:nth-child(3) { background: #22c55e; }
+    .code-filename {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem; color: rgba(255,255,255,.38);
+    }
+    .code-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem; font-weight: 600;
+      letter-spacing: .08em; padding: 2px 10px;
+      border-radius: 4px; text-transform: uppercase;
+      background: rgba(124,58,237,.2); color: #a78bfa;
+    }
+    pre {
+      background: #0f0d0a;
+      padding: 22px; overflow-x: auto; margin: 0;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem; line-height: 1.8;
+    }
+    /* Colores de sintaxis CSS */
+    .sel  { color: #f472b6; }  /* selector */
+    .prop { color: #60a5fa; }  /* propiedad */
+    .val  { color: #86efac; }  /* valor */
+    .unit { color: #fbbf24; }  /* unidad / número */
+    .cm   { color: #57534e; font-style: italic; } /* comentario */
+    .at   { color: #fb7185; }  /* @rule */
+    .fn   { color: #d8b4fe; }  /* función */
+    .str  { color: #86efac; }  /* string */
+    .var  { color: #38bdf8; }  /* variable */
+    .tx   { color: #e7e5e4; }  /* texto normal */
+    .pun  { color: #78716c; }  /* puntuación */
+
+    /* ── Grid de propiedades ── */
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 12px; margin: 20px 0;
+    }
+    .prop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px 18px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .prop-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(124,58,237,.1);
+    }
+    .prop-card .pname {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem; font-weight: 600;
+      color: var(--violet); margin-bottom: 5px;
+    }
+    .prop-card p {
+      font-size: .76rem; color: var(--text-muted);
+      line-height: 1.55; margin: 0;
+    }
+    .prop-card .ptag {
+      display: inline-block; font-size: .58rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 4px; margin-bottom: 7px;
+    }
+    .ptag.box    { background: rgba(8,145,178,.1);   color: var(--cyan); }
+    .ptag.txt    { background: rgba(217,119,6,.1);   color: var(--amber); }
+    .ptag.bg     { background: rgba(124,58,237,.1);  color: var(--violet); }
+    .ptag.layout { background: rgba(5,150,105,.1);   color: var(--emerald); }
+    .ptag.anim   { background: rgba(225,29,72,.1);   color: var(--rose); }
+    .ptag.pos    { background: rgba(162,28,175,.1);  color: var(--fuchsia); }
+    .ptag.resp   { background: rgba(67,56,202,.1);   color: var(--indigo); }
+
+    /* ── Tabla ── */
+    .tabla-wrap { overflow-x: auto; margin: 18px 0; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    thead { background: var(--bg2); }
+    th {
+      padding: 11px 16px; text-align: left;
+      font-size: .68rem; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 16px; font-size: .82rem; color: var(--text-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    td code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--cyan);
+      background: var(--cyan-dim);
+      padding: 2px 7px; border-radius: 4px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg); }
+
+    /* ── Demo visual inline ── */
+    .demo-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      margin: 20px 0;
+    }
+    .demo-box h4 {
+      font-size: .72rem; font-weight: 700;
+      letter-spacing: .15em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 16px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--text);
+      color: rgba(255,255,255,.5);
+      padding: 40px 32px; text-align: center;
+    }
+    .footer-inner { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .footer-inner p { font-size: .82rem; line-height: 1.7; }
+    .footer-inner strong { color: rgba(255,255,255,.88); }
+    .footer-line { width: 40px; height: 2px; background: var(--violet); margin: 12px auto; border-radius: 2px; }
+
+    @media (max-width: 720px) {
+      .portada { grid-template-columns: 1fr; }
+      .portada-deco { height: 50vw; }
+      .portada-texto { padding: 90px 28px 48px; }
+      .prop-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Botón volver -->
+<a href="index.html" class="btn-back">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 12H5M12 5l-7 7 7 7"/>
+  </svg>
+  Volver
+</a>
+
+<!-- ══════════ PORTADA ══════════ -->
+<header class="portada">
+
+  <!-- Panel izquierdo: imagen + colores -->
+  <div class="portada-deco">
+    <img src="https://images.unsplash.com/photo-1523437113738-bbd3cc89fb19?w=900&q=80" alt="CSS Design"
+         onerror="this.src='https://placehold.co/900x1000/0f0d0a/7c3aed?text=CSS3'"/>
+    <span class="portada-badge">Tarea 04 · Cultura Digital 2</span>
+    <div class="color-chips">
+      <span class="color-chip" style="background:#7c3aed;"></span>
+      <span class="color-chip" style="background:#e11d48;"></span>
+      <span class="color-chip" style="background:#0891b2;"></span>
+      <span class="color-chip" style="background:#d97706;"></span>
+      <span class="color-chip" style="background:#059669;"></span>
+      <span class="color-chip" style="background:#4338ca;"></span>
+      <span class="color-chip" style="background:#a21caf;"></span>
+      <span class="color-chip" style="background:#f97316;"></span>
+    </div>
+  </div>
+
+  <!-- Panel derecho: texto -->
+  <div class="portada-texto">
+    <span class="p-tag">Guía Completa desde Cero</span>
+    <h1 class="portada-titulo">
+      CSS<span class="num">3</span>
+      <span class="sub">Cascading Style Sheets · Nivel 3</span>
+    </h1>
+    <p class="portada-desc">
+      Aprende a dar vida visual a tus páginas web: colores, tipografía, layout, animaciones, Flexbox, Grid y mucho más — con ejemplos prácticos en cada módulo.
+    </p>
+    <div class="p-stats">
+      <div class="p-stat"><span class="n">11</span><span class="l">Módulos</span></div>
+      <div class="p-stat"><span class="n">+70</span><span class="l">Propiedades</span></div>
+      <div class="p-stat"><span class="n">22</span><span class="l">Ejemplos</span></div>
+      <div class="p-stat"><span class="n">0</span><span class="l">Requisitos*</span></div>
+    </div>
+    <div class="paleta-inline">
+      <span style="background:#7c3aed;"></span>
+      <span style="background:#e11d48;"></span>
+      <span style="background:#0891b2;"></span>
+      <span style="background:#d97706;"></span>
+      <span style="background:#059669;"></span>
+      <span style="background:#4338ca;"></span>
+      <span style="background:#a21caf;"></span>
+      <span style="background:#f97316;"></span>
+    </div>
+    <p style="margin-top:10px; font-size:.65rem; color:rgba(255,255,255,.25); letter-spacing:.05em;">* Se recomienda conocer HTML básico</p>
+  </div>
+
+</header>
+
+<div class="divisor"></div>
+
+<!-- ══ NAV ══ -->
+<nav class="nav-sticky">
+  <a href="#intro">¿Qué es CSS?</a>
+  <a href="#selectores">Selectores</a>
+  <a href="#box">Box Model</a>
+  <a href="#colores">Colores</a>
+  <a href="#tipografia">Tipografía</a>
+  <a href="#fondo">Fondos</a>
+  <a href="#flexbox">Flexbox</a>
+  <a href="#grid">Grid</a>
+  <a href="#posicionamiento">Posicionamiento</a>
+  <a href="#animaciones">Animaciones</a>
+  <a href="#responsive">Responsive</a>
+</nav>
+
+<!-- ══════════ GUÍA ══════════ -->
+<main class="guia">
+
+  <!-- ████ MÓDULO 1: QUÉ ES CSS ████ -->
+  <div id="intro" class="mod-header violet" data-num="01">
+    <span class="ico">🎨</span>
+    <div>
+      <h2>Módulo 1 — ¿Qué es CSS?</h2>
+      <p>El lenguaje que transforma el esqueleto HTML en diseño visual</p>
+    </div>
+  </div>
+
+  <figure class="img-bloque">
+    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=960&q=80" alt="CSS en pantalla"
+         onerror="this.src='https://placehold.co/960x200/fafaf7/7c3aed?text=CSS3'"/>
+    <figcaption>🎨 CSS convierte documentos HTML en experiencias visuales completas</figcaption>
+  </figure>
+
+  <p class="texto"><strong>CSS</strong> (Cascading Style Sheets — Hojas de Estilo en Cascada) es el lenguaje que controla la presentación visual de documentos HTML. Fue creado en 1996 por <strong>Håkon Wium Lie</strong> y hoy está en su versión <strong>CSS3</strong>, que introduce módulos independientes como Flexbox, Grid, Variables, Animaciones y mucho más.</p>
+  <p class="texto">La palabra <em>"cascada"</em> es clave: los estilos fluyen en cascada desde reglas generales hasta específicas. Si varias reglas afectan al mismo elemento, gana la más <strong>específica</strong> o la que aparece <strong>después</strong> en el documento.</p>
+
+  <div class="nota info">
+    <span class="nico">💡</span>
+    <p><strong>Las 3 formas de agregar CSS a HTML:</strong><br/>
+    1. <strong>Externo</strong> (recomendado): <code>&lt;link rel="stylesheet" href="estilos.css"/&gt;</code><br/>
+    2. <strong>Interno</strong>: <code>&lt;style&gt; p { color: red; } &lt;/style&gt;</code> en el &lt;head&gt;<br/>
+    3. <strong>En línea</strong> (evitar): <code>&lt;p style="color:red"&gt;</code></p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">estilos.css</span>
+      <span class="code-badge">Sintaxis CSS</span>
+    </div>
+    <pre><code><span class="cm">/* Anatomía de una regla CSS */</span>
+
+<span class="cm">/*  selector  {  propiedad  :   valor   ;  } */</span>
+
+<span class="sel">p</span> <span class="pun">{</span>
+  <span class="prop">color</span><span class="pun">:</span>       <span class="val">navy</span><span class="pun">;</span>
+  <span class="prop">font-size</span><span class="pun">:</span>  <span class="unit">16px</span><span class="pun">;</span>
+  <span class="prop">line-height</span><span class="pun">:</span> <span class="unit">1.6</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Múltiples selectores separados por coma */</span>
+<span class="sel">h1</span><span class="pun">,</span> <span class="sel">h2</span><span class="pun">,</span> <span class="sel">h3</span> <span class="pun">{</span>
+  <span class="prop">font-family</span><span class="pun">:</span> <span class="str">'Georgia'</span><span class="pun">,</span> <span class="val">serif</span><span class="pun">;</span>
+  <span class="prop">color</span><span class="pun">:</span>       <span class="val">#1a1814</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Variables CSS (Custom Properties) */</span>
+<span class="sel">:root</span> <span class="pun">{</span>
+  <span class="var">--color-primario</span><span class="pun">:</span> <span class="val">#7c3aed</span><span class="pun">;</span>
+  <span class="var">--fuente-base</span><span class="pun">:</span>    <span class="str">'DM Sans'</span><span class="pun">,</span> <span class="val">sans-serif</span><span class="pun">;</span>
+  <span class="var">--radio</span><span class="pun">:</span>          <span class="unit">12px</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Usar una variable */</span>
+<span class="sel">.boton</span> <span class="pun">{</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="fn">var</span><span class="pun">(</span><span class="var">--color-primario</span><span class="pun">);</span>
+  <span class="prop">border-radius</span><span class="pun">:</span> <span class="fn">var</span><span class="pun">(</span><span class="var">--radio</span><span class="pun">);</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 2: SELECTORES ████ -->
+  <div id="selectores" class="mod-header rose" data-num="02">
+    <span class="ico">🎯</span>
+    <div>
+      <h2>Módulo 2 — Selectores</h2>
+      <p>Apuntar exactamente al elemento que quieres estilizar</p>
+    </div>
+  </div>
+
+  <p class="texto">Los selectores son la clave de CSS: definen <em>a qué elementos HTML</em> se aplican los estilos. Mientras más específico sea el selector, mayor prioridad tiene.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">selectores.css</span>
+      <span class="code-badge">Selectores</span>
+    </div>
+    <pre><code><span class="cm">/* ── BÁSICOS ── */</span>
+
+<span class="sel">*</span>          <span class="pun">{</span> <span class="prop">box-sizing</span><span class="pun">:</span> <span class="val">border-box</span><span class="pun">;</span> <span class="pun">}</span>  <span class="cm">/* Universal */</span>
+<span class="sel">p</span>          <span class="pun">{</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">#333</span><span class="pun">;</span> <span class="pun">}</span>             <span class="cm">/* Etiqueta */</span>
+<span class="sel">.tarjeta</span>   <span class="pun">{</span> <span class="prop">padding</span><span class="pun">:</span> <span class="unit">20px</span><span class="pun">;</span> <span class="pun">}</span>          <span class="cm">/* Clase */</span>
+<span class="sel">#titulo</span>    <span class="pun">{</span> <span class="prop">font-size</span><span class="pun">:</span> <span class="unit">2rem</span><span class="pun">;</span> <span class="pun">}</span>        <span class="cm">/* ID */</span>
+
+<span class="cm">/* ── COMBINADORES ── */</span>
+
+<span class="sel">nav a</span>      <span class="pun">{</span> <span class="prop">text-decoration</span><span class="pun">:</span> <span class="val">none</span><span class="pun">;</span> <span class="pun">}</span>  <span class="cm">/* Descendiente */</span>
+<span class="sel">ul > li</span>    <span class="pun">{</span> <span class="prop">list-style</span><span class="pun">:</span> <span class="val">none</span><span class="pun">;</span> <span class="pun">}</span>       <span class="cm">/* Hijo directo */</span>
+<span class="sel">h2 + p</span>    <span class="pun">{</span> <span class="prop">margin-top</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span> <span class="pun">}</span>          <span class="cm">/* Hermano adyacente */</span>
+<span class="sel">h2 ~ p</span>    <span class="pun">{</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">gray</span><span class="pun">;</span> <span class="pun">}</span>            <span class="cm">/* Todos los hermanos */</span>
+
+<span class="cm">/* ── PSEUDOCLASES ── */</span>
+
+<span class="sel">a:hover</span>            <span class="pun">{</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">purple</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">a:visited</span>          <span class="pun">{</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">gray</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">input:focus</span>        <span class="pun">{</span> <span class="prop">outline-color</span><span class="pun">:</span> <span class="val">blue</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">li:first-child</span>     <span class="pun">{</span> <span class="prop">font-weight</span><span class="pun">:</span> <span class="val">bold</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">li:last-child</span>      <span class="pun">{</span> <span class="prop">border</span><span class="pun">:</span> <span class="val">none</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">li:nth-child(2n)</span>   <span class="pun">{</span> <span class="prop">background</span><span class="pun">:</span> <span class="val">#f5f5f5</span><span class="pun">;</span> <span class="pun">}</span>  <span class="cm">/* Pares */</span>
+<span class="sel">p:not(.activo)</span>     <span class="pun">{</span> <span class="prop">opacity</span><span class="pun">:</span> <span class="unit">.5</span><span class="pun">;</span> <span class="pun">}</span>
+
+<span class="cm">/* ── PSEUDOELEMENTOS ── */</span>
+
+<span class="sel">p::first-line</span>   <span class="pun">{</span> <span class="prop">font-weight</span><span class="pun">:</span> <span class="val">bold</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">p::first-letter</span> <span class="pun">{</span> <span class="prop">font-size</span><span class="pun">:</span> <span class="unit">3em</span><span class="pun">;</span> <span class="prop">float</span><span class="pun">:</span> <span class="val">left</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">.card::before</span>   <span class="pun">{</span> <span class="prop">content</span><span class="pun">:</span> <span class="str">"★ "</span><span class="pun">;</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">gold</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">.card::after</span>    <span class="pun">{</span> <span class="prop">content</span><span class="pun">:</span> <span class="str">""</span><span class="pun">;</span> <span class="prop">display</span><span class="pun">:</span> <span class="val">block</span><span class="pun">;</span> <span class="pun">}</span>
+
+<span class="cm">/* ── ATRIBUTOS ── */</span>
+
+<span class="sel">input[type="text"]</span>  <span class="pun">{</span> <span class="prop">border</span><span class="pun">:</span> <span class="unit">1px</span> <span class="val">solid #ccc</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">a[href^="https"]</span>    <span class="pun">{</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">green</span><span class="pun">;</span> <span class="pun">}</span>      <span class="cm">/* empieza con */</span>
+<span class="sel">a[href$=".pdf"]</span>     <span class="pun">{</span> <span class="prop">color</span><span class="pun">:</span> <span class="val">red</span><span class="pun">;</span> <span class="pun">}</span>        <span class="cm">/* termina con */</span></code></pre>
+  </div>
+
+  <div class="tabla-wrap">
+    <table>
+      <thead><tr><th>Especificidad</th><th>Valor</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>Estilos en línea</td><td>1,0,0,0</td><td><code>style="..."</code></td></tr>
+        <tr><td>ID</td><td>0,1,0,0</td><td><code>#titulo</code></td></tr>
+        <tr><td>Clase / Pseudoclase / Atributo</td><td>0,0,1,0</td><td><code>.card</code> / <code>:hover</code></td></tr>
+        <tr><td>Etiqueta / Pseudoelemento</td><td>0,0,0,1</td><td><code>p</code> / <code>::before</code></td></tr>
+        <tr><td>Universal</td><td>0,0,0,0</td><td><code>*</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ████ MÓDULO 3: BOX MODEL ████ -->
+  <div id="box" class="mod-header cyan" data-num="03">
+    <span class="ico">📦</span>
+    <div>
+      <h2>Módulo 3 — El Box Model</h2>
+      <p>Todo elemento HTML es una caja: content, padding, border, margin</p>
+    </div>
+  </div>
+
+  <figure class="img-bloque">
+    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=960&q=80" alt="Box Model"
+         onerror="this.src='https://placehold.co/960x200/fafaf7/0891b2?text=Box+Model'"/>
+    <figcaption>📦 El Box Model define el espacio que ocupa cada elemento en la página</figcaption>
+  </figure>
+
+  <p class="texto">El <strong>Box Model</strong> es el concepto más fundamental de CSS. Todo elemento HTML está contenido en una caja rectangular compuesta de 4 capas: el contenido interior, el relleno (padding), el borde y el margen exterior.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">box-model.css</span>
+      <span class="code-badge">Box Model</span>
+    </div>
+    <pre><code><span class="cm">/* ── Las 4 capas del Box Model ── */</span>
+<span class="sel">.caja</span> <span class="pun">{</span>
+  <span class="cm">/* 1. CONTENIDO */</span>
+  <span class="prop">width</span><span class="pun">:</span>  <span class="unit">300px</span><span class="pun">;</span>
+  <span class="prop">height</span><span class="pun">:</span> <span class="unit">200px</span><span class="pun">;</span>
+
+  <span class="cm">/* 2. PADDING (relleno interno) */</span>
+  <span class="prop">padding</span><span class="pun">:</span>        <span class="unit">20px</span><span class="pun">;</span>           <span class="cm">/* todos lados */</span>
+  <span class="prop">padding</span><span class="pun">:</span>        <span class="unit">10px</span> <span class="unit">20px</span><span class="pun">;</span>     <span class="cm">/* arriba/abajo  izq/der */</span>
+  <span class="prop">padding-top</span><span class="pun">:</span>    <span class="unit">16px</span><span class="pun">;</span>
+  <span class="prop">padding-right</span><span class="pun">:</span>  <span class="unit">24px</span><span class="pun">;</span>
+  <span class="prop">padding-bottom</span><span class="pun">:</span> <span class="unit">16px</span><span class="pun">;</span>
+  <span class="prop">padding-left</span><span class="pun">:</span>   <span class="unit">24px</span><span class="pun">;</span>
+
+  <span class="cm">/* 3. BORDER (borde) */</span>
+  <span class="prop">border</span><span class="pun">:</span>        <span class="unit">2px</span> <span class="val">solid</span> <span class="val">#7c3aed</span><span class="pun">;</span>
+  <span class="prop">border-radius</span><span class="pun">:</span> <span class="unit">12px</span><span class="pun">;</span>              <span class="cm">/* esquinas redondeadas */</span>
+  <span class="prop">border-radius</span><span class="pun">:</span> <span class="unit">50%</span><span class="pun">;</span>               <span class="cm">/* círculo perfecto */</span>
+
+  <span class="cm">/* 4. MARGIN (margen externo) */</span>
+  <span class="prop">margin</span><span class="pun">:</span>        <span class="unit">20px</span><span class="pun">;</span>
+  <span class="prop">margin</span><span class="pun">:</span>        <span class="unit">0</span> <span class="val">auto</span><span class="pun">;</span>            <span class="cm">/* centrar horizontalmente */</span>
+  <span class="prop">margin-top</span><span class="pun">:</span>    <span class="unit">32px</span><span class="pun">;</span>
+
+  <span class="cm">/* box-sizing: evita que padding/border sumen al width */</span>
+  <span class="prop">box-sizing</span><span class="pun">:</span> <span class="val">border-box</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Sombra de caja */</span>
+<span class="sel">.tarjeta</span> <span class="pun">{</span>
+  <span class="prop">box-shadow</span><span class="pun">:</span> <span class="unit">0</span> <span class="unit">4px</span> <span class="unit">20px</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">.1</span><span class="pun">);</span>
+  <span class="cm">/* offset-x  offset-y  blur  spread  color */</span>
+  <span class="prop">box-shadow</span><span class="pun">:</span> <span class="unit">0</span> <span class="unit">8px</span> <span class="unit">32px</span> <span class="unit">-4px</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">124</span><span class="pun">,</span><span class="unit">58</span><span class="pun">,</span><span class="unit">237</span><span class="pun">,</span><span class="unit">.25</span><span class="pun">);</span>
+  <span class="cm">/* Sombra interna */</span>
+  <span class="prop">box-shadow</span><span class="pun">:</span> <span class="val">inset</span> <span class="unit">0</span> <span class="unit">2px</span> <span class="unit">8px</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">.1</span><span class="pun">);</span>
+<span class="pun">}</span>
+
+<span class="cm">/* display: cómo se comporta el elemento */</span>
+<span class="sel">.bloque</span>   <span class="pun">{</span> <span class="prop">display</span><span class="pun">:</span> <span class="val">block</span><span class="pun">;</span> <span class="pun">}</span>        <span class="cm">/* ocupa toda la línea */</span>
+<span class="sel">.linea</span>    <span class="pun">{</span> <span class="prop">display</span><span class="pun">:</span> <span class="val">inline</span><span class="pun">;</span> <span class="pun">}</span>       <span class="cm">/* fluye con el texto */</span>
+<span class="sel">.mixto</span>    <span class="pun">{</span> <span class="prop">display</span><span class="pun">:</span> <span class="val">inline-block</span><span class="pun">;</span> <span class="pun">}</span> <span class="cm">/* lo mejor de ambos */</span>
+<span class="sel">.oculto</span>   <span class="pun">{</span> <span class="prop">display</span><span class="pun">:</span> <span class="val">none</span><span class="pun">;</span> <span class="pun">}</span>        <span class="cm">/* desaparece del flujo */</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 4: COLORES ████ -->
+  <div id="colores" class="mod-header amber" data-num="04">
+    <span class="ico">🌈</span>
+    <div>
+      <h2>Módulo 4 — Colores y Fondos</h2>
+      <p>Todas las formas de definir color en CSS3</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">colores.css</span>
+      <span class="code-badge">Colores</span>
+    </div>
+    <pre><code><span class="sel">.elemento</span> <span class="pun">{</span>
+  <span class="cm">/* ── Nombre del color ── */</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="val">tomato</span><span class="pun">;</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="val">cornflowerblue</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Hexadecimal ── */</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="val">#7c3aed</span><span class="pun">;</span>    <span class="cm">/* 6 dígitos */</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="val">#7c3aedcc</span><span class="pun">;</span>  <span class="cm">/* 8 dígitos = con alpha */</span>
+
+  <span class="cm">/* ── RGB y RGBA ── */</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="fn">rgb</span><span class="pun">(</span><span class="unit">124</span><span class="pun">,</span> <span class="unit">58</span><span class="pun">,</span> <span class="unit">237</span><span class="pun">);</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">124</span><span class="pun">,</span> <span class="unit">58</span><span class="pun">,</span> <span class="unit">237</span><span class="pun">,</span> <span class="unit">0.5</span><span class="pun">);</span>  <span class="cm">/* 50% opacidad */</span>
+
+  <span class="cm">/* ── HSL y HSLA ── */</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="fn">hsl</span><span class="pun">(</span><span class="unit">262</span><span class="pun">,</span> <span class="unit">83%</span><span class="pun">,</span> <span class="unit">58%</span><span class="pun">);</span>           <span class="cm">/* tono, saturación, luminosidad */</span>
+  <span class="prop">color</span><span class="pun">:</span> <span class="fn">hsla</span><span class="pun">(</span><span class="unit">262</span><span class="pun">,</span> <span class="unit">83%</span><span class="pun">,</span> <span class="unit">58%</span><span class="pun">,</span> <span class="unit">.8</span><span class="pun">);</span>
+
+  <span class="cm">/* ── Opacidad del elemento completo ── */</span>
+  <span class="prop">opacity</span><span class="pun">:</span> <span class="unit">0.7</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Gradientes ── */</span>
+<span class="sel">.gradiente</span> <span class="pun">{</span>
+  <span class="cm">/* Lineal */</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="fn">linear-gradient</span><span class="pun">(</span><span class="unit">135deg</span><span class="pun">,</span> <span class="val">#7c3aed</span><span class="pun">,</span> <span class="val">#e11d48</span><span class="pun">);</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="fn">linear-gradient</span><span class="pun">(</span><span class="val">to right</span><span class="pun">,</span> <span class="val">#0891b2</span><span class="pun">,</span> <span class="val">#059669</span><span class="pun">,</span> <span class="val">#d97706</span><span class="pun">);</span>
+
+  <span class="cm">/* Radial */</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="fn">radial-gradient</span><span class="pun">(</span><span class="val">circle at 30% 40%</span><span class="pun">,</span> <span class="val">#7c3aed</span><span class="pun">,</span> <span class="val">transparent</span><span class="pun">);</span>
+
+  <span class="cm">/* Cónico */</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="fn">conic-gradient</span><span class="pun">(</span><span class="val">#7c3aed</span><span class="pun">,</span> <span class="val">#e11d48</span><span class="pun">,</span> <span class="val">#0891b2</span><span class="pun">,</span> <span class="val">#7c3aed</span><span class="pun">);</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 5: TIPOGRAFÍA ████ -->
+  <div id="tipografia" class="mod-header emerald" data-num="05">
+    <span class="ico">🔤</span>
+    <div>
+      <h2>Módulo 5 — Tipografía</h2>
+      <p>Controlar fuentes, tamaños, espaciado y alineación del texto</p>
+    </div>
+  </div>
+
+  <figure class="img-bloque">
+    <img src="https://images.unsplash.com/photo-1519682577862-22b62b24e493?w=960&q=80" alt="Tipografía"
+         onerror="this.src='https://placehold.co/960x200/fafaf7/059669?text=Tipografía+CSS3'"/>
+    <figcaption>✍️ La tipografía es uno de los elementos más poderosos del diseño web</figcaption>
+  </figure>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">tipografia.css</span>
+      <span class="code-badge">Tipografía</span>
+    </div>
+    <pre><code><span class="cm">/* ── Importar fuente de Google Fonts ── */</span>
+<span class="at">@import</span> <span class="str">url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap')</span><span class="pun">;</span>
+
+<span class="cm">/* ── Familia tipográfica ── */</span>
+<span class="sel">body</span> <span class="pun">{</span>
+  <span class="prop">font-family</span><span class="pun">:</span> <span class="str">'DM Sans'</span><span class="pun">,</span> <span class="str">'Helvetica Neue'</span><span class="pun">,</span> <span class="val">sans-serif</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="sel">.titulo</span> <span class="pun">{</span>
+  <span class="cm">/* ── Tamaño: unidades ── */</span>
+  <span class="prop">font-size</span><span class="pun">:</span>   <span class="unit">2rem</span><span class="pun">;</span>        <span class="cm">/* relativo al root (16px base) */</span>
+  <span class="prop">font-size</span><span class="pun">:</span>   <span class="unit">1.5em</span><span class="pun">;</span>       <span class="cm">/* relativo al padre */</span>
+  <span class="prop">font-size</span><span class="pun">:</span>   <span class="unit">24px</span><span class="pun">;</span>        <span class="cm">/* píxeles fijos */</span>
+  <span class="prop">font-size</span><span class="pun">:</span>   <span class="unit">4vw</span><span class="pun">;</span>         <span class="cm">/* % del ancho del viewport */</span>
+  <span class="prop">font-size</span><span class="pun">:</span>   <span class="fn">clamp</span><span class="pun">(</span><span class="unit">1.2rem</span><span class="pun">,</span> <span class="unit">4vw</span><span class="pun">,</span> <span class="unit">3rem</span><span class="pun">);</span>  <span class="cm">/* fluido */</span>
+
+  <span class="cm">/* ── Peso ── */</span>
+  <span class="prop">font-weight</span><span class="pun">:</span> <span class="unit">700</span><span class="pun">;</span>         <span class="cm">/* 100 a 900 */</span>
+  <span class="prop">font-weight</span><span class="pun">:</span> <span class="val">bold</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Estilo ── */</span>
+  <span class="prop">font-style</span><span class="pun">:</span>  <span class="val">italic</span><span class="pun">;</span>
+  <span class="prop">font-style</span><span class="pun">:</span>  <span class="val">normal</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Espaciado ── */</span>
+  <span class="prop">line-height</span><span class="pun">:</span>    <span class="unit">1.6</span><span class="pun">;</span>       <span class="cm">/* sin unidad = múltiplo */</span>
+  <span class="prop">letter-spacing</span><span class="pun">:</span> <span class="unit">.05em</span><span class="pun">;</span>    <span class="cm">/* entre letras */</span>
+  <span class="prop">word-spacing</span><span class="pun">:</span>   <span class="unit">4px</span><span class="pun">;</span>       <span class="cm">/* entre palabras */</span>
+
+  <span class="cm">/* ── Alineación ── */</span>
+  <span class="prop">text-align</span><span class="pun">:</span>   <span class="val">left</span> <span class="pun">|</span> <span class="val">center</span> <span class="pun">|</span> <span class="val">right</span> <span class="pun">|</span> <span class="val">justify</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Decoración ── */</span>
+  <span class="prop">text-decoration</span><span class="pun">:</span>  <span class="val">underline</span> <span class="pun">|</span> <span class="val">line-through</span> <span class="pun">|</span> <span class="val">none</span><span class="pun">;</span>
+  <span class="prop">text-transform</span><span class="pun">:</span>   <span class="val">uppercase</span> <span class="pun">|</span> <span class="val">lowercase</span> <span class="pun">|</span> <span class="val">capitalize</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Sombra de texto ── */</span>
+  <span class="prop">text-shadow</span><span class="pun">:</span> <span class="unit">2px</span> <span class="unit">2px</span> <span class="unit">4px</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">.3</span><span class="pun">);</span>
+
+  <span class="cm">/* ── Desbordamiento de texto ── */</span>
+  <span class="prop">white-space</span><span class="pun">:</span>   <span class="val">nowrap</span><span class="pun">;</span>
+  <span class="prop">overflow</span><span class="pun">:</span>      <span class="val">hidden</span><span class="pun">;</span>
+  <span class="prop">text-overflow</span><span class="pun">:</span> <span class="val">ellipsis</span><span class="pun">;</span>   <span class="cm">/* texto cortado con "…" */</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 6: FONDOS ████ -->
+  <div id="fondo" class="mod-header indigo" data-num="06">
+    <span class="ico">🖼️</span>
+    <div>
+      <h2>Módulo 6 — Fondos e Imágenes</h2>
+      <p>background-color, background-image, y todas sus propiedades</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">fondos.css</span>
+      <span class="code-badge">Backgrounds</span>
+    </div>
+    <pre><code><span class="sel">.hero</span> <span class="pun">{</span>
+  <span class="cm">/* ── Color de fondo ── */</span>
+  <span class="prop">background-color</span><span class="pun">:</span> <span class="val">#f0ede4</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Imagen de fondo ── */</span>
+  <span class="prop">background-image</span><span class="pun">:</span>    <span class="fn">url</span><span class="pun">(</span><span class="str">'imagen.jpg'</span><span class="pun">);</span>
+  <span class="prop">background-size</span><span class="pun">:</span>     <span class="val">cover</span><span class="pun">;</span>    <span class="cm">/* cover | contain | 100% */</span>
+  <span class="prop">background-position</span><span class="pun">:</span> <span class="val">center</span><span class="pun">;</span>  <span class="cm">/* top left | 50% 50% */</span>
+  <span class="prop">background-repeat</span><span class="pun">:</span>   <span class="val">no-repeat</span><span class="pun">;</span>
+  <span class="prop">background-attachment</span><span class="pun">:</span> <span class="val">fixed</span><span class="pun">;</span>  <span class="cm">/* efecto parallax */</span>
+
+  <span class="cm">/* ── Shorthand ── */</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="fn">url</span><span class="pun">(</span><span class="str">'foto.jpg'</span><span class="pun">)</span> <span class="val">center/cover no-repeat</span><span class="pun">;</span>
+
+  <span class="cm">/* ── Múltiples fondos ── */</span>
+  <span class="prop">background</span><span class="pun">:</span>
+    <span class="fn">linear-gradient</span><span class="pun">(</span><span class="fn">rgba</span><span class="pun">(</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">.5</span><span class="pun">),</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">0</span><span class="pun">,</span><span class="unit">.5</span><span class="pun">)),</span>
+    <span class="fn">url</span><span class="pun">(</span><span class="str">'fondo.jpg'</span><span class="pun">)</span> <span class="val">center/cover</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── object-fit para imágenes ── */</span>
+<span class="sel">img</span> <span class="pun">{</span>
+  <span class="prop">width</span><span class="pun">:</span>      <span class="unit">100%</span><span class="pun">;</span>
+  <span class="prop">height</span><span class="pun">:</span>     <span class="unit">250px</span><span class="pun">;</span>
+  <span class="prop">object-fit</span><span class="pun">:</span>      <span class="val">cover</span><span class="pun">;</span>    <span class="cm">/* recorta sin deformar */</span>
+  <span class="prop">object-position</span><span class="pun">:</span> <span class="val">top center</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Filtros CSS ── */</span>
+<span class="sel">img:hover</span> <span class="pun">{</span>
+  <span class="prop">filter</span><span class="pun">:</span> <span class="fn">grayscale</span><span class="pun">(</span><span class="unit">100%</span><span class="pun">);</span>
+  <span class="prop">filter</span><span class="pun">:</span> <span class="fn">brightness</span><span class="pun">(</span><span class="unit">1.2</span><span class="pun">)</span> <span class="fn">contrast</span><span class="pun">(</span><span class="unit">1.1</span><span class="pun">)</span> <span class="fn">saturate</span><span class="pun">(</span><span class="unit">1.3</span><span class="pun">);</span>
+  <span class="prop">filter</span><span class="pun">:</span> <span class="fn">blur</span><span class="pun">(</span><span class="unit">4px</span><span class="pun">);</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 7: FLEXBOX ████ -->
+  <div id="flexbox" class="mod-header violet" data-num="07">
+    <span class="ico">↔️</span>
+    <div>
+      <h2>Módulo 7 — Flexbox</h2>
+      <p>Diseño unidimensional: filas y columnas con flexibilidad total</p>
+    </div>
+  </div>
+
+  <figure class="img-bloque">
+    <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=960&q=80" alt="Flexbox layout"
+         onerror="this.src='https://placehold.co/960x200/fafaf7/7c3aed?text=Flexbox+CSS3'"/>
+    <figcaption>↔️ Flexbox revolucionó la forma de crear layouts en CSS</figcaption>
+  </figure>
+
+  <div class="nota purple">
+    <span class="nico">🔑</span>
+    <p><strong>Concepto clave:</strong> Flexbox funciona con dos actores: el <strong>contenedor flex</strong> (padre con <code>display: flex</code>) y los <strong>ítems flex</strong> (hijos directos). Las propiedades del contenedor controlan la disposición; las de los ítems controlan su tamaño individual.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">flexbox.css</span>
+      <span class="code-badge">Flexbox</span>
+    </div>
+    <pre><code><span class="cm">/* ══ PROPIEDADES DEL CONTENEDOR FLEX ══ */</span>
+<span class="sel">.contenedor</span> <span class="pun">{</span>
+  <span class="prop">display</span><span class="pun">:</span>         <span class="val">flex</span><span class="pun">;</span>
+
+  <span class="cm">/* Dirección del eje principal */</span>
+  <span class="prop">flex-direction</span><span class="pun">:</span>  <span class="val">row</span><span class="pun">;</span>             <span class="cm">/* → por defecto */</span>
+  <span class="prop">flex-direction</span><span class="pun">:</span>  <span class="val">row-reverse</span><span class="pun">;</span>    <span class="cm">/* ← */</span>
+  <span class="prop">flex-direction</span><span class="pun">:</span>  <span class="val">column</span><span class="pun">;</span>         <span class="cm">/* ↓ */</span>
+  <span class="prop">flex-direction</span><span class="pun">:</span>  <span class="val">column-reverse</span><span class="pun">;</span> <span class="cm">/* ↑ */</span>
+
+  <span class="cm">/* Alineación en eje principal (horizontal por defecto) */</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">flex-start</span><span class="pun">;</span>    <span class="cm">/* ←← */</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">center</span><span class="pun">;</span>        <span class="cm">/* ↔ centrado */</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">flex-end</span><span class="pun">;</span>      <span class="cm">/* →→ */</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">space-between</span><span class="pun">;</span> <span class="cm">/* ← → espacio entre */</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">space-around</span><span class="pun">;</span>  <span class="cm">/* espacio alrededor */</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">space-evenly</span><span class="pun">;</span>  <span class="cm">/* espacio igual */</span>
+
+  <span class="cm">/* Alineación en eje secundario (vertical por defecto) */</span>
+  <span class="prop">align-items</span><span class="pun">:</span>     <span class="val">stretch</span><span class="pun">;</span>        <span class="cm">/* estira (por defecto) */</span>
+  <span class="prop">align-items</span><span class="pun">:</span>     <span class="val">center</span><span class="pun">;</span>         <span class="cm">/* centrado vertical */</span>
+  <span class="prop">align-items</span><span class="pun">:</span>     <span class="val">flex-start</span><span class="pun">;</span>     <span class="cm">/* arriba */</span>
+  <span class="prop">align-items</span><span class="pun">:</span>     <span class="val">flex-end</span><span class="pun">;</span>       <span class="cm">/* abajo */</span>
+  <span class="prop">align-items</span><span class="pun">:</span>     <span class="val">baseline</span><span class="pun">;</span>       <span class="cm">/* línea base del texto */</span>
+
+  <span class="cm">/* Salto de línea */</span>
+  <span class="prop">flex-wrap</span><span class="pun">:</span>       <span class="val">nowrap</span> <span class="pun">|</span> <span class="val">wrap</span> <span class="pun">|</span> <span class="val">wrap-reverse</span><span class="pun">;</span>
+
+  <span class="cm">/* Gap entre ítems */</span>
+  <span class="prop">gap</span><span class="pun">:</span>             <span class="unit">16px</span><span class="pun">;</span>
+  <span class="prop">gap</span><span class="pun">:</span>             <span class="unit">16px</span> <span class="unit">24px</span><span class="pun">;</span>      <span class="cm">/* fila columna */</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ══ PROPIEDADES DE LOS ÍTEMS FLEX ══ */</span>
+<span class="sel">.item</span> <span class="pun">{</span>
+  <span class="cm">/* flex: crecimiento encogimiento base-tamaño */</span>
+  <span class="prop">flex</span><span class="pun">:</span>      <span class="unit">1</span><span class="pun">;</span>           <span class="cm">/* ocupa espacio disponible igual */</span>
+  <span class="prop">flex</span><span class="pun">:</span>      <span class="unit">0</span> <span class="unit">0</span> <span class="unit">200px</span><span class="pun">;</span>  <span class="cm">/* no crece, no encoge, 200px */</span>
+  <span class="prop">flex-grow</span><span class="pun">:</span>  <span class="unit">2</span><span class="pun">;</span>           <span class="cm">/* crece el doble que sus hermanos */</span>
+  <span class="prop">order</span><span class="pun">:</span>     <span class="unit">-1</span><span class="pun">;</span>          <span class="cm">/* reordenar sin cambiar el HTML */</span>
+  <span class="prop">align-self</span><span class="pun">:</span> <span class="val">center</span><span class="pun">;</span>     <span class="cm">/* anula align-items solo para este */</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Patrón clásico: centrar en pantalla */</span>
+<span class="sel">.centrado</span> <span class="pun">{</span>
+  <span class="prop">display</span><span class="pun">:</span>         <span class="val">flex</span><span class="pun">;</span>
+  <span class="prop">justify-content</span><span class="pun">:</span> <span class="val">center</span><span class="pun">;</span>
+  <span class="prop">align-items</span><span class="pun">:</span>     <span class="val">center</span><span class="pun">;</span>
+  <span class="prop">min-height</span><span class="pun">:</span>      <span class="unit">100vh</span><span class="pun">;</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 8: GRID ████ -->
+  <div id="grid" class="mod-header rose" data-num="08">
+    <span class="ico">⊞</span>
+    <div>
+      <h2>Módulo 8 — CSS Grid</h2>
+      <p>Diseño bidimensional: filas Y columnas al mismo tiempo</p>
+    </div>
+  </div>
+
+  <div class="nota info">
+    <span class="nico">💡</span>
+    <p><strong>Flexbox vs Grid:</strong> Usa <strong>Flexbox</strong> para layouts de una dimensión (una fila de botones, una columna de cards). Usa <strong>Grid</strong> para layouts de dos dimensiones (página completa con áreas definidas, galerías de imágenes). Ambos se complementan perfectamente.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">grid.css</span>
+      <span class="code-badge">CSS Grid</span>
+    </div>
+    <pre><code><span class="cm">/* ══ CONTENEDOR GRID ══ */</span>
+<span class="sel">.grid</span> <span class="pun">{</span>
+  <span class="prop">display</span><span class="pun">:</span>               <span class="val">grid</span><span class="pun">;</span>
+
+  <span class="cm">/* Definir columnas */</span>
+  <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="unit">1fr</span> <span class="unit">1fr</span> <span class="unit">1fr</span><span class="pun">;</span>     <span class="cm">/* 3 columnas iguales */</span>
+  <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="unit">300px</span> <span class="unit">1fr</span> <span class="unit">2fr</span><span class="pun">;</span>  <span class="cm">/* fija + proporcionales */</span>
+  <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="fn">repeat</span><span class="pun">(</span><span class="unit">3</span><span class="pun">,</span> <span class="unit">1fr</span><span class="pun">);</span> <span class="cm">/* repetir 3 veces */</span>
+
+  <span class="cm">/* Columnas auto-responsivas */</span>
+  <span class="prop">grid-template-columns</span><span class="pun">:</span>
+    <span class="fn">repeat</span><span class="pun">(</span><span class="val">auto-fill</span><span class="pun">,</span> <span class="fn">minmax</span><span class="pun">(</span><span class="unit">250px</span><span class="pun">,</span> <span class="unit">1fr</span><span class="pun">));</span>
+
+  <span class="cm">/* Definir filas */</span>
+  <span class="prop">grid-template-rows</span><span class="pun">:</span>    <span class="val">auto</span> <span class="unit">1fr</span> <span class="val">auto</span><span class="pun">;</span>
+
+  <span class="cm">/* Áreas con nombre */</span>
+  <span class="prop">grid-template-areas</span><span class="pun">:</span>
+    <span class="str">"header  header  header"</span>
+    <span class="str">"sidebar main    main  "</span>
+    <span class="str">"footer  footer  footer"</span><span class="pun">;</span>
+
+  <span class="prop">gap</span><span class="pun">:</span> <span class="unit">20px</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ══ ASIGNAR ÁREAS A LOS HIJOS ══ */</span>
+<span class="sel">header</span>  <span class="pun">{</span> <span class="prop">grid-area</span><span class="pun">:</span> <span class="val">header</span><span class="pun">;</span>  <span class="pun">}</span>
+<span class="sel">aside</span>   <span class="pun">{</span> <span class="prop">grid-area</span><span class="pun">:</span> <span class="val">sidebar</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="sel">main</span>    <span class="pun">{</span> <span class="prop">grid-area</span><span class="pun">:</span> <span class="val">main</span><span class="pun">;</span>    <span class="pun">}</span>
+<span class="sel">footer</span>  <span class="pun">{</span> <span class="prop">grid-area</span><span class="pun">:</span> <span class="val">footer</span><span class="pun">;</span>  <span class="pun">}</span>
+
+<span class="cm">/* ══ POSICIONAMIENTO MANUAL ══ */</span>
+<span class="sel">.destacado</span> <span class="pun">{</span>
+  <span class="prop">grid-column</span><span class="pun">:</span> <span class="unit">1</span> <span class="pun">/</span> <span class="unit">3</span><span class="pun">;</span>   <span class="cm">/* de col 1 a col 3 */</span>
+  <span class="prop">grid-row</span><span class="pun">:</span>    <span class="unit">1</span> <span class="pun">/</span> <span class="unit">2</span><span class="pun">;</span>   <span class="cm">/* de fila 1 a fila 2 */</span>
+  <span class="prop">grid-column</span><span class="pun">:</span> <span class="val">span</span> <span class="unit">2</span><span class="pun">;</span>   <span class="cm">/* ocupa 2 columnas */</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 9: POSICIONAMIENTO ████ -->
+  <div id="posicionamiento" class="mod-header fuchsia" data-num="09">
+    <span class="ico">📍</span>
+    <div>
+      <h2>Módulo 9 — Posicionamiento</h2>
+      <p>Controlar la posición exacta de los elementos en la página</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">posicion.css</span>
+      <span class="code-badge">Position</span>
+    </div>
+    <pre><code><span class="sel">.elemento</span> <span class="pun">{</span>
+  <span class="cm">/* ── static (por defecto) ──
+     Flujo normal del documento */</span>
+  <span class="prop">position</span><span class="pun">:</span> <span class="val">static</span><span class="pun">;</span>
+
+  <span class="cm">/* ── relative ──
+     Se mueve relativo a donde estaría normalmente */</span>
+  <span class="prop">position</span><span class="pun">:</span> <span class="val">relative</span><span class="pun">;</span>
+  <span class="prop">top</span><span class="pun">:</span>  <span class="unit">10px</span><span class="pun">;</span>   <span class="prop">left</span><span class="pun">:</span> <span class="unit">20px</span><span class="pun">;</span>
+
+  <span class="cm">/* ── absolute ──
+     Sale del flujo, se posiciona respecto al
+     primer padre con position != static */</span>
+  <span class="prop">position</span><span class="pun">:</span> <span class="val">absolute</span><span class="pun">;</span>
+  <span class="prop">top</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span> <span class="prop">right</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span> <span class="prop">bottom</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span> <span class="prop">left</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span>  <span class="cm">/* cubre todo el padre */</span>
+
+  <span class="cm">/* ── fixed ──
+     Fijo en la ventana, no se mueve al hacer scroll */</span>
+  <span class="prop">position</span><span class="pun">:</span> <span class="val">fixed</span><span class="pun">;</span>
+  <span class="prop">top</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span> <span class="prop">left</span><span class="pun">:</span> <span class="unit">0</span><span class="pun">;</span> <span class="prop">width</span><span class="pun">:</span> <span class="unit">100%</span><span class="pun">;</span>     <span class="cm">/* barra de navegación fija */</span>
+
+  <span class="cm">/* ── sticky ──
+     Relativo hasta llegar a un umbral, luego fixed */</span>
+  <span class="prop">position</span><span class="pun">:</span> <span class="val">sticky</span><span class="pun">;</span>
+  <span class="prop">top</span><span class="pun">:</span> <span class="unit">20px</span><span class="pun">;</span>                        <span class="cm">/* se pega a 20px del top */</span>
+
+  <span class="cm">/* ── z-index: capas ── */</span>
+  <span class="prop">z-index</span><span class="pun">:</span> <span class="unit">10</span><span class="pun">;</span>   <span class="cm">/* mayor número = encima */</span>
+  <span class="prop">z-index</span><span class="pun">:</span> <span class="unit">-1</span><span class="pun">;</span>  <span class="cm">/* detrás del contenido */</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Transformaciones 2D y 3D ── */</span>
+<span class="sel">.card:hover</span> <span class="pun">{</span>
+  <span class="prop">transform</span><span class="pun">:</span> <span class="fn">translateY</span><span class="pun">(</span><span class="unit">-8px</span><span class="pun">);</span>
+  <span class="prop">transform</span><span class="pun">:</span> <span class="fn">scale</span><span class="pun">(</span><span class="unit">1.05</span><span class="pun">);</span>
+  <span class="prop">transform</span><span class="pun">:</span> <span class="fn">rotate</span><span class="pun">(</span><span class="unit">45deg</span><span class="pun">);</span>
+  <span class="prop">transform</span><span class="pun">:</span> <span class="fn">skew</span><span class="pun">(</span><span class="unit">10deg</span><span class="pun">);</span>
+  <span class="prop">transform</span><span class="pun">:</span> <span class="fn">translateY</span><span class="pun">(</span><span class="unit">-6px</span><span class="pun">)</span> <span class="fn">scale</span><span class="pun">(</span><span class="unit">1.02</span><span class="pun">);</span>  <span class="cm">/* combinadas */</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 10: ANIMACIONES ████ -->
+  <div id="animaciones" class="mod-header rose" data-num="10">
+    <span class="ico">✨</span>
+    <div>
+      <h2>Módulo 10 — Transiciones y Animaciones</h2>
+      <p>Dar vida a la interfaz con movimiento CSS puro</p>
+    </div>
+  </div>
+
+  <figure class="img-bloque">
+    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=960&q=80" alt="Animaciones CSS"
+         onerror="this.src='https://placehold.co/960x200/fafaf7/e11d48?text=Animaciones+CSS3'"/>
+    <figcaption>✨ Las animaciones CSS mejoran la experiencia del usuario sin JavaScript</figcaption>
+  </figure>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">animaciones.css</span>
+      <span class="code-badge">Animations</span>
+    </div>
+    <pre><code><span class="cm">/* ══ TRANSICIONES (cambio suave entre estados) ══ */</span>
+<span class="sel">.boton</span> <span class="pun">{</span>
+  <span class="prop">background</span><span class="pun">:</span>  <span class="val">#7c3aed</span><span class="pun">;</span>
+  <span class="prop">color</span><span class="pun">:</span>       <span class="val">white</span><span class="pun">;</span>
+
+  <span class="cm">/* propiedad  duración  función-tiempo  retraso */</span>
+  <span class="prop">transition</span><span class="pun">:</span> <span class="val">background</span> <span class="unit">.3s</span> <span class="val">ease</span><span class="pun">;</span>
+  <span class="prop">transition</span><span class="pun">:</span> <span class="val">all</span>        <span class="unit">.25s</span> <span class="val">ease-in-out</span><span class="pun">;</span>
+  <span class="prop">transition</span><span class="pun">:</span>
+    <span class="val">background</span> <span class="unit">.3s</span> <span class="val">ease</span><span class="pun">,</span>
+    <span class="val">transform</span>  <span class="unit">.2s</span> <span class="val">ease</span><span class="pun">,</span>
+    <span class="val">box-shadow</span> <span class="unit">.3s</span> <span class="val">ease</span><span class="pun">;</span>
+<span class="pun">}</span>
+<span class="sel">.boton:hover</span> <span class="pun">{</span>
+  <span class="prop">background</span><span class="pun">:</span> <span class="val">#5b21b6</span><span class="pun">;</span>
+  <span class="prop">transform</span><span class="pun">:</span>  <span class="fn">translateY</span><span class="pun">(</span><span class="unit">-2px</span><span class="pun">);</span>
+  <span class="prop">box-shadow</span><span class="pun">:</span> <span class="unit">0</span> <span class="unit">8px</span> <span class="unit">24px</span> <span class="fn">rgba</span><span class="pun">(</span><span class="unit">124</span><span class="pun">,</span><span class="unit">58</span><span class="pun">,</span><span class="unit">237</span><span class="pun">,</span><span class="unit">.4</span><span class="pun">);</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Funciones de tiempo */</span>
+<span class="cm">/* ease | ease-in | ease-out | ease-in-out | linear */</span>
+<span class="cm">/* cubic-bezier(0.4, 0, 0.2, 1) — personalizada */</span>
+
+<span class="cm">/* ══ ANIMACIONES KEYFRAME ══ */</span>
+<span class="at">@keyframes</span> <span class="fn">aparecer</span> <span class="pun">{</span>
+  <span class="sel">from</span> <span class="pun">{</span>
+    <span class="prop">opacity</span><span class="pun">:</span>   <span class="unit">0</span><span class="pun">;</span>
+    <span class="prop">transform</span><span class="pun">:</span> <span class="fn">translateY</span><span class="pun">(</span><span class="unit">30px</span><span class="pun">);</span>
+  <span class="pun">}</span>
+  <span class="sel">to</span> <span class="pun">{</span>
+    <span class="prop">opacity</span><span class="pun">:</span>   <span class="unit">1</span><span class="pun">;</span>
+    <span class="prop">transform</span><span class="pun">:</span> <span class="fn">translateY</span><span class="pun">(</span><span class="unit">0</span><span class="pun">);</span>
+  <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="at">@keyframes</span> <span class="fn">pulsar</span> <span class="pun">{</span>
+  <span class="sel">0%</span>   <span class="pun">{</span> <span class="prop">transform</span><span class="pun">:</span> <span class="fn">scale</span><span class="pun">(</span><span class="unit">1</span><span class="pun">);</span>    <span class="pun">}</span>
+  <span class="sel">50%</span>  <span class="pun">{</span> <span class="prop">transform</span><span class="pun">:</span> <span class="fn">scale</span><span class="pun">(</span><span class="unit">1.08</span><span class="pun">);</span> <span class="pun">}</span>
+  <span class="sel">100%</span> <span class="pun">{</span> <span class="prop">transform</span><span class="pun">:</span> <span class="fn">scale</span><span class="pun">(</span><span class="unit">1</span><span class="pun">);</span>    <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="at">@keyframes</span> <span class="fn">girar</span> <span class="pun">{</span>
+  <span class="sel">to</span> <span class="pun">{</span> <span class="prop">transform</span><span class="pun">:</span> <span class="fn">rotate</span><span class="pun">(</span><span class="unit">360deg</span><span class="pun">);</span> <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* Aplicar la animación */</span>
+<span class="sel">.tarjeta</span> <span class="pun">{</span>
+  <span class="cm">/* nombre  duración  timing  retraso  iteraciones  dirección  relleno */</span>
+  <span class="prop">animation</span><span class="pun">:</span> <span class="val">aparecer</span> <span class="unit">.6s</span> <span class="val">ease-out</span> <span class="val">forwards</span><span class="pun">;</span>
+<span class="pun">}</span>
+<span class="sel">.icono-carga</span> <span class="pun">{</span>
+  <span class="prop">animation</span><span class="pun">:</span> <span class="val">girar</span> <span class="unit">1s</span> <span class="val">linear infinite</span><span class="pun">;</span>
+<span class="pun">}</span>
+<span class="cm">/* Animaciones escalonadas con animation-delay */</span>
+<span class="sel">.item:nth-child(1)</span> <span class="pun">{</span> <span class="prop">animation-delay</span><span class="pun">:</span> <span class="unit">0s</span><span class="pun">;</span>   <span class="pun">}</span>
+<span class="sel">.item:nth-child(2)</span> <span class="pun">{</span> <span class="prop">animation-delay</span><span class="pun">:</span> <span class="unit">.1s</span><span class="pun">;</span>  <span class="pun">}</span>
+<span class="sel">.item:nth-child(3)</span> <span class="pun">{</span> <span class="prop">animation-delay</span><span class="pun">:</span> <span class="unit">.2s</span><span class="pun">;</span>  <span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- ████ MÓDULO 11: RESPONSIVE ████ -->
+  <div id="responsive" class="mod-header emerald" data-num="11">
+    <span class="ico">📱</span>
+    <div>
+      <h2>Módulo 11 — Diseño Responsivo</h2>
+      <p>Media Queries: adaptar el diseño a cualquier pantalla</p>
+    </div>
+  </div>
+
+  <figure class="img-bloque">
+    <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=960&q=80" alt="Diseño responsivo"
+         onerror="this.src='https://placehold.co/960x200/fafaf7/059669?text=Responsive+Design'"/>
+    <figcaption>📱 El diseño responsivo garantiza que tu sitio se vea bien en cualquier dispositivo</figcaption>
+  </figure>
+
+  <div class="nota tip">
+    <span class="nico">✅</span>
+    <p><strong>Mobile First:</strong> La práctica moderna es diseñar primero para móvil (pantallas pequeñas) y luego agregar estilos para pantallas más grandes con <code>min-width</code>. Esto produce CSS más limpio y eficiente.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">responsive.css</span>
+      <span class="code-badge">Media Queries</span>
+    </div>
+    <pre><code><span class="cm">/* ══ MOBILE FIRST — diseño base para móvil ══ */</span>
+<span class="sel">.grid-cards</span> <span class="pun">{</span>
+  <span class="prop">display</span><span class="pun">:</span>               <span class="val">grid</span><span class="pun">;</span>
+  <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="unit">1fr</span><span class="pun">;</span>      <span class="cm">/* 1 columna en móvil */</span>
+  <span class="prop">gap</span><span class="pun">:</span>                   <span class="unit">16px</span><span class="pun">;</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Tablet: ≥ 640px ── */</span>
+<span class="at">@media</span> <span class="pun">(</span><span class="prop">min-width</span><span class="pun">:</span> <span class="unit">640px</span><span class="pun">)</span> <span class="pun">{</span>
+  <span class="sel">.grid-cards</span> <span class="pun">{</span>
+    <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="fn">repeat</span><span class="pun">(</span><span class="unit">2</span><span class="pun">,</span> <span class="unit">1fr</span><span class="pun">);</span>
+  <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Desktop: ≥ 1024px ── */</span>
+<span class="at">@media</span> <span class="pun">(</span><span class="prop">min-width</span><span class="pun">:</span> <span class="unit">1024px</span><span class="pun">)</span> <span class="pun">{</span>
+  <span class="sel">.grid-cards</span> <span class="pun">{</span>
+    <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="fn">repeat</span><span class="pun">(</span><span class="unit">3</span><span class="pun">,</span> <span class="unit">1fr</span><span class="pun">);</span>
+  <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Pantalla grande: ≥ 1280px ── */</span>
+<span class="at">@media</span> <span class="pun">(</span><span class="prop">min-width</span><span class="pun">:</span> <span class="unit">1280px</span><span class="pun">)</span> <span class="pun">{</span>
+  <span class="sel">.grid-cards</span> <span class="pun">{</span>
+    <span class="prop">grid-template-columns</span><span class="pun">:</span> <span class="fn">repeat</span><span class="pun">(</span><span class="unit">4</span><span class="pun">,</span> <span class="unit">1fr</span><span class="pun">);</span>
+  <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Orientación ── */</span>
+<span class="at">@media</span> <span class="pun">(</span><span class="prop">orientation</span><span class="pun">:</span> <span class="val">landscape</span><span class="pun">)</span> <span class="pun">{</span>
+  <span class="sel">.hero</span> <span class="pun">{</span> <span class="prop">min-height</span><span class="pun">:</span> <span class="unit">60vh</span><span class="pun">;</span> <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Modo oscuro del sistema ── */</span>
+<span class="at">@media</span> <span class="pun">(</span><span class="prop">prefers-color-scheme</span><span class="pun">:</span> <span class="val">dark</span><span class="pun">)</span> <span class="pun">{</span>
+  <span class="sel">body</span> <span class="pun">{</span>
+    <span class="prop">background</span><span class="pun">:</span> <span class="val">#0d1117</span><span class="pun">;</span>
+    <span class="prop">color</span><span class="pun">:</span>      <span class="val">#e2e8f0</span><span class="pun">;</span>
+  <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Movimiento reducido (accesibilidad) ── */</span>
+<span class="at">@media</span> <span class="pun">(</span><span class="prop">prefers-reduced-motion</span><span class="pun">:</span> <span class="val">reduce</span><span class="pun">)</span> <span class="pun">{</span>
+  <span class="sel">*</span> <span class="pun">{</span>
+    <span class="prop">animation-duration</span><span class="pun">:</span>   <span class="unit">0.01ms</span> <span class="val">!important</span><span class="pun">;</span>
+    <span class="prop">transition-duration</span><span class="pun">:</span>  <span class="unit">0.01ms</span> <span class="val">!important</span><span class="pun">;</span>
+  <span class="pun">}</span>
+<span class="pun">}</span>
+
+<span class="cm">/* ── Unidades responsivas clave ── */</span>
+<span class="sel">.contenedor</span> <span class="pun">{</span>
+  <span class="prop">width</span><span class="pun">:</span>     <span class="fn">min</span><span class="pun">(</span><span class="unit">90%</span><span class="pun">,</span> <span class="unit">1200px</span><span class="pun">);</span>  <span class="cm">/* max-width responsivo */</span>
+  <span class="prop">padding</span><span class="pun">:</span>   <span class="fn">clamp</span><span class="pun">(</span><span class="unit">16px</span><span class="pun">,</span> <span class="unit">4vw</span><span class="pun">,</span> <span class="unit">48px</span><span class="pun">);</span>
+  <span class="prop">margin</span><span class="pun">:</span>    <span class="unit">0</span> <span class="val">auto</span><span class="pun">;</span>
+<span class="pun">}</span></code></pre>
+  </div>
+
+  <!-- Resumen propiedades -->
+  <div id="resumen" style="margin-top: 56px;">
+    <div class="mod-header amber" data-num="★" style="margin-top:0;">
+      <span class="ico">📋</span>
+      <div>
+        <h2>Referencia Rápida — Propiedades CSS3</h2>
+        <p>Las propiedades más usadas organizadas por categoría</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prop-grid">
+    <div class="prop-card"><div class="ptag box">Box Model</div><div class="pname">width / height</div><p>Ancho y alto del contenido. <code>min-</code> y <code>max-</code> para límites.</p></div>
+    <div class="prop-card"><div class="ptag box">Box Model</div><div class="pname">padding / margin</div><p>Relleno interno y margen externo. Shorthand en 1, 2 o 4 valores.</p></div>
+    <div class="prop-card"><div class="ptag box">Box Model</div><div class="pname">border</div><p><code>border: 2px solid red</code> — grosor, estilo y color en shorthand.</p></div>
+    <div class="prop-card"><div class="ptag box">Box Model</div><div class="pname">border-radius</div><p>Esquinas redondeadas. <code>50%</code> crea círculo perfecto.</p></div>
+    <div class="prop-card"><div class="ptag box">Box Model</div><div class="pname">box-shadow</div><p>Sombra exterior o interior (<code>inset</code>). Múltiples separadas por coma.</p></div>
+    <div class="prop-card"><div class="ptag box">Box Model</div><div class="pname">overflow</div><p><code>hidden | scroll | auto | visible</code> — manejo del desbordamiento.</p></div>
+    <div class="prop-card"><div class="ptag txt">Tipografía</div><div class="pname">font-family</div><p>Familia tipográfica. Lista de fuentes de respaldo separadas por coma.</p></div>
+    <div class="prop-card"><div class="ptag txt">Tipografía</div><div class="pname">font-size</div><p>Tamaño en px, rem, em, vw o con <code>clamp()</code> fluido.</p></div>
+    <div class="prop-card"><div class="ptag txt">Tipografía</div><div class="pname">font-weight</div><p>100 (fino) a 900 (ultra negrita). Los valores disponibles dependen de la fuente.</p></div>
+    <div class="prop-card"><div class="ptag txt">Tipografía</div><div class="pname">line-height</div><p>Alto de línea. Sin unidad es relativo al font-size. Recomendado: 1.5-1.8.</p></div>
+    <div class="prop-card"><div class="ptag bg">Fondo</div><div class="pname">background</div><p>Shorthand: color, imagen, posición, tamaño, repetición en una línea.</p></div>
+    <div class="prop-card"><div class="ptag bg">Fondo</div><div class="pname">background-size</div><p><code>cover</code> cubre sin deformar. <code>contain</code> muestra todo. O dimensiones exactas.</p></div>
+    <div class="prop-card"><div class="ptag layout">Layout</div><div class="pname">display</div><p><code>flex | grid | block | inline | none</code> — define el modelo de layout.</p></div>
+    <div class="prop-card"><div class="ptag layout">Layout</div><div class="pname">flex / gap</div><p><code>flex: 1</code> distribuye espacio igual. <code>gap</code> define espacio entre ítems.</p></div>
+    <div class="prop-card"><div class="ptag layout">Layout</div><div class="pname">grid-template-columns</div><p><code>repeat(3, 1fr)</code> — 3 columnas iguales. <code>minmax()</code> para flexibilidad.</p></div>
+    <div class="prop-card"><div class="ptag anim">Animación</div><div class="pname">transition</div><p>Cambio suave entre estados. Define propiedad, duración y timing.</p></div>
+    <div class="prop-card"><div class="ptag anim">Animación</div><div class="pname">animation</div><p>Animación con @keyframes. Define nombre, duración, iteración y dirección.</p></div>
+    <div class="prop-card"><div class="ptag anim">Animación</div><div class="pname">transform</div><p><code>translate | scale | rotate | skew</code> — transforma sin afectar el layout.</p></div>
+    <div class="prop-card"><div class="ptag pos">Posición</div><div class="pname">position</div><p><code>static | relative | absolute | fixed | sticky</code></p></div>
+    <div class="prop-card"><div class="ptag pos">Posición</div><div class="pname">z-index</div><p>Capa de apilamiento. Solo funciona en elementos con <code>position != static</code>.</p></div>
+    <div class="prop-card"><div class="ptag resp">Responsive</div><div class="pname">@media</div><p>Media queries para adaptar estilos a diferentes tamaños y condiciones.</p></div>
+    <div class="prop-card"><div class="ptag resp">Responsive</div><div class="pname">clamp()</div><p><code>clamp(mín, ideal, máx)</code> — tamaño fluido que no sale de los límites.</p></div>
+  </div>
+
+  <div class="nota tip">
+    <span class="nico">🏆</span>
+    <p><strong>¡Completaste la guía de CSS3!</strong> Ahora conoces selectores, box model, colores, tipografía, Flexbox, Grid, posicionamiento, animaciones y diseño responsivo. El siguiente paso natural es aprender <strong>JavaScript</strong> para agregar interactividad a tus páginas.</p>
+  </div>
+
+</main>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <p><strong>🏫 Escuela:</strong> Centro de Bachillerato Tecnológico Industrial y de Servicios 144</p>
+    <div class="footer-line"></div>
+    <p><strong>📚 Especialidad:</strong> Inteligencia Artificial</p>
+    <p><strong>✏️ Alumno:</strong> Kevin Bladimir Juarez Palacios</p>
+    <p style="margin-top:14px; font-size:.72rem; opacity:.35;">© 2025 · Cultura Digital 2 · Tarea 04 — Guía CSS3</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tim Berners-Lee – Tarea 01</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Raleway:wght@300;400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-dark:   #0a1628;
+      --blue-mid:    #0d2a5e;
+      --blue-accent: #1a56db;
+      --blue-light:  #3b82f6;
+      --blue-glow:   #60a5fa;
+      --ivory:       #f4f1eb;
+      --card-bg:     #ffffff;
+      --text-dark:   #111111;
+      --text-muted:  #555555;
+      --web-gold:    #f59e0b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Raleway', sans-serif; background: var(--ivory); color: var(--text-dark); }
+
+    /* ── BOTÓN VOLVER ── */
+    .btn-back {
+      position: fixed;
+      top: 22px; left: 22px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10,22,40,.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(96,165,250,.3);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Raleway', sans-serif;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 50px;
+      transition: background .2s, border-color .25s, transform .2s;
+    }
+    .btn-back:hover {
+      background: rgba(26,86,219,.65);
+      border-color: var(--blue-glow);
+      transform: translateX(-3px);
+    }
+    .btn-back svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ── PORTADA EDITORIAL (split layout) ── */
+    .portada-nota {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portada-texto {
+      background: linear-gradient(150deg, var(--blue-dark) 0%, #0c1f4a 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 110px 52px 60px 60px;
+      position: relative;
+      z-index: 2;
+    }
+    .portada-texto::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(96,165,250,.16) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .nota-categoria {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245,158,11,.12);
+      border: 1px solid rgba(245,158,11,.4);
+      color: var(--web-gold);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 4px;
+      margin-bottom: 28px;
+      width: fit-content;
+    }
+
+    .nota-numero {
+      font-family: 'Playfair Display', serif;
+      font-size: 7rem;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(255,255,255,.05);
+      position: absolute;
+      top: 80px; right: 36px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .portada-titulo {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 4vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #ffffff;
+      margin-bottom: 12px;
+      position: relative; z-index: 1;
+    }
+    .portada-titulo em { font-style: italic; color: var(--blue-glow); }
+    .portada-titulo .sub {
+      font-size: 52%;
+      color: rgba(255,255,255,.45);
+      font-style: normal;
+      display: block;
+      margin-top: 6px;
+      letter-spacing: .04em;
+    }
+
+    .portada-subtitulo {
+      font-family: 'Source Serif 4', serif;
+      font-size: 1rem;
+      font-style: italic;
+      color: rgba(255,255,255,.55);
+      line-height: 1.65;
+      margin-bottom: 36px;
+      max-width: 380px;
+      position: relative; z-index: 1;
+    }
+
+    .bio-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 40px;
+      position: relative; z-index: 1;
+    }
+    .chip {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(96,165,250,.22);
+      color: rgba(255,255,255,.8);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+
+    .scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,.3);
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      position: relative; z-index: 1;
+      animation: bounce 2.4s ease-in-out infinite;
+    }
+    .scroll-hint svg { width: 18px; height: 18px; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(6px); }
+    }
+
+    .portada-imagen { position: relative; overflow: hidden; }
+    .portada-imagen img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+      filter: grayscale(25%) contrast(1.05);
+      display: block;
+    }
+    .portada-imagen::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to right, var(--blue-dark) 0%, transparent 28%),
+        linear-gradient(to top, rgba(10,22,40,.65) 0%, transparent 42%);
+    }
+
+    .img-badge {
+      position: absolute;
+      bottom: 28px; right: 28px;
+      z-index: 10;
+      background: rgba(10,22,40,.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(96,165,250,.25);
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: right;
+    }
+    .img-badge strong { display: block; color: #fff; font-size: .9rem; font-weight: 700; }
+    .img-badge span   { color: var(--blue-glow); font-size: .7rem; letter-spacing: .1em; }
+
+    /* ── DIVISOR ANIMADO ── */
+    .divisor {
+      height: 4px;
+      background: linear-gradient(90deg, var(--blue-mid), var(--blue-accent), var(--web-gold), var(--blue-accent), var(--blue-mid));
+      background-size: 200% 100%;
+      animation: shimmer 5s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    /* ── ARTÍCULO ── */
+    .articulo { max-width: 860px; margin: 0 auto; padding: 72px 32px 80px; }
+
+    .seccion-label {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+    }
+    .seccion-label .linea {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, var(--blue-accent), transparent);
+    }
+    .seccion-label span {
+      font-size: .68rem; font-weight: 700; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--blue-accent); white-space: nowrap;
+    }
+
+    .articulo h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem; font-weight: 700;
+      color: var(--blue-mid); margin-bottom: 16px; line-height: 1.2;
+    }
+    .articulo p {
+      font-family: 'Source Serif 4', serif;
+      font-size: 1.02rem; line-height: 1.85;
+      color: #333; margin-bottom: 20px;
+    }
+
+    .cita {
+      border-left: 4px solid var(--blue-accent);
+      background: linear-gradient(to right, rgba(26,86,219,.05), transparent);
+      padding: 22px 28px;
+      margin: 36px 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .cita p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.2rem;
+      color: var(--blue-mid); margin: 0 0 8px 0; line-height: 1.5;
+    }
+    .cita cite { font-size: .78rem; color: var(--text-muted); font-style: normal; letter-spacing: .05em; }
+
+    /* Timeline */
+    .timeline { margin: 40px 0; position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 6px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--blue-accent), var(--blue-glow));
+      border-radius: 2px;
+    }
+    .tl-item { position: relative; margin-bottom: 28px; }
+    .tl-item::before {
+      content: '';
+      position: absolute; left: -25px; top: 5px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--blue-accent);
+      border: 2px solid var(--ivory);
+      box-shadow: 0 0 0 2px var(--blue-accent);
+    }
+    .tl-anio { font-size: .7rem; font-weight: 700; letter-spacing: .15em; color: var(--blue-accent); text-transform: uppercase; margin-bottom: 4px; }
+    .tl-titulo { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .tl-desc { font-size: .85rem; color: var(--text-muted); line-height: 1.6; font-family: 'Source Serif 4', serif; }
+
+    /* Dato card */
+    .dato-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(10,22,40,.1);
+      padding: 28px 32px;
+      margin: 40px 0;
+      display: flex; gap: 20px; align-items: flex-start;
+      border-top: 3px solid var(--blue-accent);
+    }
+    .dato-icon { font-size: 2rem; flex-shrink: 0; }
+    .dato-card h3 { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--blue-mid); margin-bottom: 6px; }
+    .dato-card p  { font-size: .85rem; color: var(--text-muted); margin: 0; font-family: 'Raleway', sans-serif; line-height: 1.6; }
+
+    /* Grid aportaciones */
+    .aport-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px; margin: 28px 0 40px;
+    }
+    .aport-item {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(10,22,40,.07);
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform .2s;
+    }
+    .aport-item:hover { transform: translateY(-3px); }
+    .aport-item .emoji { font-size: 1.6rem; }
+    .aport-item strong { font-family: 'Playfair Display', serif; font-size: .95rem; color: var(--text-dark); }
+    .aport-item p { font-size: .78rem; color: var(--text-muted); margin: 0; font-family: 'Raleway', sans-serif; line-height: 1.5; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--blue-dark); color: rgba(255,255,255,.7); padding: 40px 32px; text-align: center; }
+    .footer-inner { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .footer-inner p { font-size: .82rem; line-height: 1.7; letter-spacing: .03em; }
+    .footer-inner strong { color: #fff; font-weight: 700; }
+    .footer-line { width: 40px; height: 2px; background: var(--blue-accent); margin: 12px auto; border-radius: 2px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      .portada-nota { grid-template-columns: 1fr; }
+      .portada-imagen { height: 60vw; }
+      .portada-texto { padding: 100px 26px 48px; }
+      .nota-numero { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botón volver -->
+  <a href="index.html" class="btn-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Volver al Portafolio
+  </a>
+
+  <!-- ══ PORTADA ══ -->
+  <header class="portada-nota">
+    <div class="portada-texto">
+      <span class="nota-numero">01</span>
+      <div class="nota-categoria">★ Tarea 01 &nbsp;·&nbsp; Cultura Digital 2</div>
+      <h1 class="portada-titulo">
+        Tim<br/><em>Berners-Lee</em>
+        <span class="sub">El padre de la World Wide Web</span>
+      </h1>
+      <p class="portada-subtitulo">
+        El hombre que conectó al mundo con una idea que decidió no patentar y regalar a la humanidad.
+      </p>
+      <div class="bio-chips">
+        <span class="chip">🇬🇧 Londres, 1955</span>
+        <span class="chip">💻 Inventor de la WWW</span>
+        <span class="chip">🏆 Premio Turing 2016</span>
+        <span class="chip">⚙️ CERN · MIT</span>
+      </div>
+      <div class="scroll-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+        Desplázate para leer
+      </div>
+    </div>
+    <div class="portada-imagen">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Sir_Tim_Berners-Lee.jpg/800px-Sir_Tim_Berners-Lee.jpg"
+        alt="Tim Berners-Lee"
+        onerror="this.src='https://placehold.co/800x1000/0d2a5e/60a5fa?text=Tim+Berners-Lee'"/>
+      <div class="img-badge">
+        <strong>Sir Tim Berners-Lee</strong>
+        <span>Inventor de la World Wide Web</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="divisor"></div>
+
+  <!-- ══ CONTENIDO ══ -->
+  <main class="articulo">
+
+    <div class="seccion-label"><span>Quién es</span><div class="linea"></div></div>
+    <h2>El científico que tejió la red global</h2>
+    <p>
+      Sir Timothy John Berners-Lee nació el 8 de junio de 1955 en Londres, Inglaterra. Hijo de dos matemáticos que trabajaron en el primer ordenador comercial del Reino Unido, creció rodeado de lógica y computación desde su infancia. Estudió física en el Exeter College de la Universidad de Oxford, donde también comenzó a experimentar con computadoras ensambladas por él mismo.
+    </p>
+    <p>
+      Tras graduarse en 1976, trabajó como ingeniero de software en varias empresas británicas antes de unirse al CERN —la Organización Europea para la Investigación Nuclear— en Ginebra, Suiza, donde cambiaría la historia de la humanidad para siempre.
+    </p>
+
+    <div class="cita">
+      <p>"La Web no es una tecnología, es un reflejo de la humanidad: puede ser maravillosa o terrible, y depende de nosotros decidir qué hacer con ella."</p>
+      <cite>— Tim Berners-Lee</cite>
+    </div>
+
+    <div class="seccion-label"><span>La invención</span><div class="linea"></div></div>
+    <h2>La propuesta que nadie tomó en serio… al principio</h2>
+    <p>
+      En 1989, mientras trabajaba en el CERN, Berners-Lee notó un problema crítico: los científicos utilizaban computadoras distintas e incompatibles entre sí, lo que hacía casi imposible compartir información de manera eficiente. Para solucionar esto, escribió una propuesta titulada <strong>"Information Management: A Proposal"</strong>.
+    </p>
+    <p>
+      Su supervisor, Mike Sendall, garabateó en el documento las palabras <em>"Vague but exciting"</em> (vago pero emocionante) y le dio luz verde para continuar. Berners-Lee combinó tres tecnologías ya existentes —el hipertexto, el protocolo TCP/IP y el sistema DNS— para crear algo completamente nuevo: la <strong>World Wide Web</strong>.
+    </p>
+    <p>
+      El 6 de agosto de 1991 publicó el primer sitio web de la historia, alojado en una computadora NeXT del CERN. Esa página todavía puede visitarse hoy en día en <strong>info.cern.ch</strong>.
+    </p>
+
+    <div class="dato-card">
+      <div class="dato-icon">🌐</div>
+      <div>
+        <h3>El primer sitio web de la historia</h3>
+        <p>Publicado el 6 de agosto de 1991, describía el proyecto de la World Wide Web. CERN lo restauró en 2013; puedes visitarlo en <strong>http://info.cern.ch</strong> — la dirección original aún funciona.</p>
+      </div>
+    </div>
+
+    <div class="seccion-label"><span>La decisión</span><div class="linea"></div></div>
+    <h2>El regalo más grande de la era digital</h2>
+    <p>
+      Lo que distingue a Berners-Lee de muchos inventores modernos es una decisión de 1993 que transformó el mundo: <strong>renunció a patentar la Web</strong>. Convenció al CERN de que la tecnología debía ser libre, abierta y gratuita para toda la humanidad. Sin esa decisión, la Web como la conocemos no existiría.
+    </p>
+    <p>
+      Esta filosofía de apertura no era fortuita: Berners-Lee creía que la información libre era un derecho, no un privilegio. Si hubiera cobrado regalías por cada uso de su tecnología, habría acumulado una fortuna superior incluso a la de los hombres más ricos del mundo.
+    </p>
+
+    <div class="seccion-label"><span>Cronología</span><div class="linea"></div></div>
+    <h2>Hitos de una vida que cambió el mundo</h2>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-anio">1955</div>
+        <div class="tl-titulo">Nacimiento en Londres</div>
+        <div class="tl-desc">Nace el 8 de junio. Sus padres trabajaron en el Ferranti Mark 1, uno de los primeros ordenadores comerciales del mundo.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">1976</div>
+        <div class="tl-titulo">Graduación en Oxford</div>
+        <div class="tl-desc">Obtiene su título en Física por el Exeter College de Oxford y comienza su carrera en ingeniería de software.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">1989</div>
+        <div class="tl-titulo">La propuesta en el CERN</div>
+        <div class="tl-desc">Presenta "Information Management: A Proposal". Su jefe lo calificó como "vago pero emocionante" y aprobó continuar.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">1990</div>
+        <div class="tl-titulo">Creación de HTML, HTTP y URL</div>
+        <div class="tl-desc">Desarrolla los tres pilares de la Web y construye el primer navegador y servidor web del mundo.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">1991</div>
+        <div class="tl-titulo">El primer sitio web</div>
+        <div class="tl-desc">El 6 de agosto publica el primer sitio web en info.cern.ch, accesible desde la red interna del CERN.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">1993</div>
+        <div class="tl-titulo">La Web es libre</div>
+        <div class="tl-desc">El CERN declara la tecnología Web de dominio público y libre de regalías para siempre, por insistencia de Berners-Lee.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">1994</div>
+        <div class="tl-titulo">Fundación del W3C</div>
+        <div class="tl-desc">Funda el World Wide Web Consortium en el MIT, el organismo que establece los estándares de la Web hasta hoy.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">2004</div>
+        <div class="tl-titulo">Caballero del Imperio Británico</div>
+        <div class="tl-desc">La Reina Isabel II le otorga el título de Sir en reconocimiento a sus servicios al desarrollo global de internet.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-anio">2016</div>
+        <div class="tl-titulo">Premio Turing</div>
+        <div class="tl-desc">Recibe el "Nobel de la computación" por inventar la World Wide Web, el navegador web y los protocolos HTTP y HTML.</div>
+      </div>
+    </div>
+
+    <div class="seccion-label"><span>Aportaciones</span><div class="linea"></div></div>
+    <h2>Tecnologías que inventó y que usas cada día</h2>
+
+    <div class="aport-grid">
+      <div class="aport-item">
+        <span class="emoji">🔗</span>
+        <strong>URL</strong>
+        <p>Sistema de direcciones únicas que identifica cada recurso en la Web.</p>
+      </div>
+      <div class="aport-item">
+        <span class="emoji">📄</span>
+        <strong>HTML</strong>
+        <p>Lenguaje de marcado para crear y estructurar páginas web.</p>
+      </div>
+      <div class="aport-item">
+        <span class="emoji">📡</span>
+        <strong>HTTP</strong>
+        <p>Protocolo de transferencia que permite la comunicación entre navegadores y servidores.</p>
+      </div>
+      <div class="aport-item">
+        <span class="emoji">🧭</span>
+        <strong>Navegador Web</strong>
+        <p>Creó el primer navegador del mundo, llamado "WorldWideWeb" (luego rebautizado Nexus).</p>
+      </div>
+      <div class="aport-item">
+        <span class="emoji">🏛️</span>
+        <strong>W3C</strong>
+        <p>Consorcio internacional que regula y estandariza el desarrollo de la Web.</p>
+      </div>
+      <div class="aport-item">
+        <span class="emoji">🔓</span>
+        <strong>Web Abierta</strong>
+        <p>Impulsó que la Web fuera libre, gratuita y sin patentes para toda la humanidad.</p>
+      </div>
+    </div>
+
+    <div class="seccion-label"><span>Actualidad</span><div class="linea"></div></div>
+    <h2>Su lucha por una Web mejor</h2>
+    <p>
+      Lejos de retirarse, Berners-Lee sigue siendo una de las voces más influyentes sobre el futuro de internet. En 2018 lanzó el <strong>Contract for the Web</strong>, un manifiesto global para proteger la privacidad, combatir la desinformación y garantizar el acceso universal a internet.
+    </p>
+    <p>
+      También lidera el proyecto <strong>Solid</strong>, una plataforma descentralizada que busca devolver a los usuarios el control sobre sus propios datos personales, en contraposición al modelo actual donde las grandes empresas tecnológicas concentran y monetizan esa información.
+    </p>
+
+    <div class="cita">
+      <p>"La Web fue diseñada para ser universal. Si excluyes a alguien, ya no es la Web."</p>
+      <cite>— Tim Berners-Lee, Conferencia TED 2009</cite>
+    </div>
+
+    <p>
+      Con más de 5,000 millones de usuarios conectados hoy en día, la decisión de Berners-Lee de no patentar su invento sigue siendo uno de los actos de generosidad intelectual más grandes de la historia moderna. Su legado no es solo tecnológico, sino profundamente humano: la idea de que el conocimiento compartido puede transformar el mundo.
+    </p>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="footer-inner">
+      <p><strong>🏫 Escuela:</strong> Centro de Bachillerato Tecnológico Industrial y de Servicios 144</p>
+      <div class="footer-line"></div>
+      <p><strong>📚 Especialidad:</strong> Inteligencia Artificial</p>
+      <p><strong>✏️ Alumno:</strong> Kevin Bladimir Juarez Palacios</p>
+      <p style="margin-top:14px; font-size:.72rem; opacity:.45;">© 2026 · Cultura Digital 2 · Tarea 01 — Tim Berners-Lee</p>
+    </div>
+  </footer>
+
+</body>
+</html>
